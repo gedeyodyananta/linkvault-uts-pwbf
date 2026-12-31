@@ -29,7 +29,9 @@ Project ini merupakan Ujian Tengah Semester (UTS) pada mata kuliah Pemrograman W
 - Frontend: Blade Templates, Tailwind CSS 4, Vite
 - ORM: Eloquent
 
-## Panduan Instalasi & Menjalankan Secara Lokal
+## Menjalankan secara lokal
+
+Kebutuhan: PHP 8.3+, Composer, SQLite, Node.js yang mendukung Vite 8, dan npm.
 
 ```bash
 git clone https://github.com/gedeyodyananta/linkvault-uts-pwbf.git
@@ -53,13 +55,20 @@ Aplikasi dapat diakses di `http://127.0.0.1:8000`.
 
 Alternatif: jalankan `composer run setup` untuk otomatis melakukan instalasi, migrasi, dan build frontend.
 
+## Pengujian
+
+```sh
+php artisan test
+npm run build
+```
+
+Konfigurasi PHPUnit menggunakan database SQLite in-memory yang terisolasi.
+
 ## Identitas Mahasiswa
 
 - Nama: Gede Yodyananta
-- NIM: 25354105
 - Kelas: 3A
 
 ## Lisensi
 
 Project ini dibuat untuk keperluan akademik (UTS PWBF).
-"
