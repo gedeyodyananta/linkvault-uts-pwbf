@@ -8,6 +8,60 @@ LinkVault is a Laravel-based web application for managing bookmarks. Each user h
 
 Midterm Exam (UTS) for the course Framework-Based Web Programming (PWBF) — Politeknik Negeri Bali, 2026.
 
+## Features
+
+- User authentication (registration, login, logout with sessions)
+- Personal bookmark dashboard with search and category filtering
+- Bookmark CRUD: create, update, and delete (title, URL, description, category)
+- Favorite status with pinned display at the top of the dashboard
+- Public/private visibility toggle per bookmark
+- Explore page: browse public bookmarks from all users with search and filter
+- Save to Collection: copy another user's public bookmark into your own vault
+- User Profile: public-facing page showing a user's public bookmarks
+- Dashboard statistics: total, favorites, private, and public counts
+- Fixed categories: Development, Education, Design, Productivity, Entertainment, Other
+
+## Tech Stack
+
+- PHP 8.3+ (tested on 8.5)
+- Laravel 13.x
+- Database: SQLite (default), supports MySQL/PostgreSQL
+- Frontend: Blade Templates, Tailwind CSS 4, Vite
+- ORM: Eloquent
+
+## Getting started
+
+Requirements: PHP 8.3+, Composer, SQLite, Node.js compatible with Vite 8, and npm.
+
+```bash
+git clone https://github.com/gedeyodyananta/linkvault-uts-pwbf.git
+cd linkvault-uts-pwbf
+
+composer install
+cp .env.example .env
+php artisan key:generate
+
+# Create the SQLite database (default)
+touch database/database.sqlite
+php artisan migrate
+
+npm install
+npm run build
+
+php artisan serve
+```
+
+Available at `http://127.0.0.1:8000`. Alternatively, run `composer run setup` to install dependencies, run migrations, and build the frontend in one step.
+
+## Testing
+
+```sh
+php artisan test
+npm run build
+```
+
+PHPUnit is configured to use an isolated SQLite in-memory database.
+
 ## Screenshots
 
 ### Community Explore
@@ -66,53 +120,9 @@ Public profile page showing a user's public bookmarks. The Save button appears o
 
 ---
 
-## Features
-
-- User authentication (registration, login, logout with sessions)
-- Personal bookmark dashboard with search and category filtering
-- Bookmark CRUD: create, update, and delete (title, URL, description, category)
-- Favorite status with pinned display at the top of the dashboard
-- Public/private visibility toggle per bookmark
-- Explore page: browse public bookmarks from all users with search and filter
-- Save to Collection: copy another user's public bookmark into your own vault
-- User Profile: public-facing page showing a user's public bookmarks
-- Dashboard statistics: total, favorites, private, and public counts
-- Fixed categories: Development, Education, Design, Productivity, Entertainment, Other
-
-## Tech Stack
-
-- PHP 8.3+ (tested on 8.5)
-- Laravel 13.x
-- Database: SQLite (default), supports MySQL/PostgreSQL
-- Frontend: Blade Templates, Tailwind CSS 4, Vite
-- ORM: Eloquent
-
-## Installation
-
-```bash
-git clone https://github.com/gedeyodyananta/linkvault-uts-pwbf.git
-cd linkvault-uts-pwbf
-
-composer install
-cp .env.example .env
-php artisan key:generate
-
-# Create the SQLite database (default)
-touch database/database.sqlite
-php artisan migrate
-
-npm install
-npm run build
-
-php artisan serve
-```
-
-Available at `http://127.0.0.1:8000`. Alternatively, run `composer run setup` to install dependencies, run migrations, and build the frontend in one step.
-
 ## Student Identity
 
 - Name: Gede Yodyananta
-- NIM: 2515354105
 - Class: 3A
 
 ## License
