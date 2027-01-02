@@ -513,6 +513,26 @@ class LinkVaultTest extends TestCase
         }
     }
 
+    // ─── User profile (public) ───────────────────────────────────────────────
+
+    public function test_user_profile_shows_only_public_bookmarks(): void
+    {
+        $user = $this->makeUser();
+        $this->makeBookmark($user, ['title' => 'Profile Public', 'is_public' => true]);
+        $this->makeBookmark($user, ['title' => 'Profile Private', 'is_public' => false]);
+
+        $this->get(route('users.show', $user))
+            ->assertStatus(200)
+            ->assertSee($user->name)
+            ->assertSee('Profile Public')
+            ->assertDontSee('Profile Private');
+    }
+
+    public function test_user_profile_returns_404_for_missing_user(): void
+    {
+        $this->get('/users/999999')->assertStatus(404);
+    }
+
     // ─── Login rate limiting ─────────────────────────────────────────────────
 
     public function test_login_is_rate_limited_after_five_failed_attempts(): void
@@ -551,7 +571,6 @@ class LinkVaultTest extends TestCase
         $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect(route('bookmarks.index'));
     }
-
 
     // ─── Edge cases & regression tests ───────────────────────────────────────
 
