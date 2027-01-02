@@ -512,4 +512,44 @@ class LinkVaultTest extends TestCase
             $response->assertSee($category);
         }
     }
+
+    // ─── Login rate limiting ─────────────────────────────────────────────────
+
+    public function test_login_is_rate_limited_after_five_failed_attempts(): void
+    {
+        $user = $this->makeUser();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('login'), ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $response = $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString('Too many login attempts', session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_login_rate_limiter_clears_after_successful_login(): void
+    {
+        $user = $this->makeUser();
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->post(route('login'), ['email' => $user->email, 'password' => 'wrong-password']);
+        }
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('bookmarks.index'));
+        $this->assertAuthenticatedAs($user);
+
+        $this->post(route('logout'));
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->post(route('login'), ['email' => $user->email, 'password' => 'wrong-password']);
+        }
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('bookmarks.index'));
+    }
+
 }
