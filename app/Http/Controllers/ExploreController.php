@@ -15,14 +15,17 @@ class ExploreController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = $request->query('search', '');
-        $selectedCategory = $request->query('category', '');
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+        $selectedCategory = $request->query('category');
+        $selectedCategory = is_string($selectedCategory) ? trim($selectedCategory) : '';
         $categories = Bookmark::CATEGORIES;
 
         $bookmarks = Bookmark::with('user')
             ->where('is_public', true)
             ->when($search !== '', function ($query) use ($search) {
-                $query->where('title', 'like', '%'.$search.'%');
+                $escaped = addcslashes($search, '%_\\');
+                $query->whereRaw("title like ? escape '\\'", ['%'.$escaped.'%']);
             })
             ->when($selectedCategory !== '', function ($query) use ($selectedCategory) {
                 $query->where('category', $selectedCategory);

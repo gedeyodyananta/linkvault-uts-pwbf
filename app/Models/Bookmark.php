@@ -45,7 +45,7 @@ class Bookmark extends Model
     {
         $host = parse_url($this->url, PHP_URL_HOST);
 
-        return $host ?? $this->url;
+        return is_string($host) && $host !== '' ? $host : $this->url;
     }
 
     public function user(): BelongsTo

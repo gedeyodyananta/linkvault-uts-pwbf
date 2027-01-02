@@ -12,8 +12,10 @@ class BookmarkController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = $request->query('search', '');
-        $selectedCategory = $request->query('category', '');
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+        $selectedCategory = $request->query('category');
+        $selectedCategory = is_string($selectedCategory) ? trim($selectedCategory) : '';
 
         // Load all user bookmarks once; derive counts from the collection.
         $allBookmarks = Auth::user()->bookmarks()->orderByDesc('is_favorite')->orderByDesc('created_at')->get();

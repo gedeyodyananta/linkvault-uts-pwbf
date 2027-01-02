@@ -573,4 +573,34 @@ class LinkVaultTest extends TestCase
         ]);
     }
 
+    public function test_array_query_parameters_do_not_crash_explore_or_dashboard(): void
+    {
+        $user = $this->makeUser();
+
+        $this->get('/?search[]=foo&category[]=Development')
+            ->assertStatus(200);
+
+        $this->actingAs($user)
+            ->get('/dashboard?search[]=foo&category[]=Development')
+            ->assertStatus(200);
+    }
+
+    public function test_explore_search_escapes_like_wildcards(): void
+    {
+        $user = $this->makeUser();
+        $this->makeBookmark($user, ['title' => '100% Pure Laravel', 'is_public' => true]);
+        $this->makeBookmark($user, ['title' => 'Plain Bookmark', 'is_public' => true]);
+
+        $this->get(route('explore', ['search' => '%']))
+            ->assertSee('100% Pure Laravel')
+            ->assertDontSee('Plain Bookmark');
+    }
+
+    public function test_domain_accessor_handles_malformed_url_gracefully(): void
+    {
+        $bookmark = new Bookmark(['url' => 'http://:80']);
+
+        $this->assertSame('http://:80', $bookmark->domain);
+    }
+
 }
