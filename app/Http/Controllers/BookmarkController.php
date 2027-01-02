@@ -131,7 +131,7 @@ class BookmarkController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:100'],
-            'url' => ['required', 'url', 'max:2048'],
+            'url' => ['required', 'url:http,https', 'max:2048'],
             'description' => ['nullable', 'string', 'max:500'],
             'category' => ['nullable', 'string', 'in:'.implode(',', Bookmark::CATEGORIES)],
             'is_public' => ['boolean'],

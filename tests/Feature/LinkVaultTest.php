@@ -278,6 +278,43 @@ class LinkVaultTest extends TestCase
             ->assertSessionHasErrors('url');
     }
 
+    public function test_bookmark_url_rejects_unsafe_schemes(): void
+    {
+        $user = $this->makeUser();
+        $bookmark = $this->makeBookmark($user, ['url' => 'https://safe.example.com']);
+
+        foreach (['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'ftp://example.com/file'] as $unsafeUrl) {
+            $this->actingAs($user)
+                ->post(route('bookmarks.store'), ['title' => 'Unsafe', 'url' => $unsafeUrl])
+                ->assertSessionHasErrors('url');
+
+            $this->actingAs($user)
+                ->put(route('bookmarks.update', $bookmark), ['title' => 'Unsafe', 'url' => $unsafeUrl])
+                ->assertSessionHasErrors('url');
+        }
+
+        $this->assertDatabaseHas('bookmarks', [
+            'id' => $bookmark->id,
+            'url' => 'https://safe.example.com',
+        ]);
+    }
+
+    public function test_bookmark_url_accepts_http_and_https(): void
+    {
+        $user = $this->makeUser();
+
+        $this->actingAs($user)
+            ->post(route('bookmarks.store'), ['title' => 'HTTP Link', 'url' => 'http://example.com'])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($user)
+            ->post(route('bookmarks.store'), ['title' => 'HTTPS Link', 'url' => 'https://example.com'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('bookmarks', ['user_id' => $user->id, 'url' => 'http://example.com']);
+        $this->assertDatabaseHas('bookmarks', ['user_id' => $user->id, 'url' => 'https://example.com']);
+    }
+
     public function test_bookmark_title_max_100_characters(): void
     {
         $this->actingAs($this->makeUser())
