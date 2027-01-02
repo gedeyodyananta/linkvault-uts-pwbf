@@ -552,4 +552,25 @@ class LinkVaultTest extends TestCase
             ->assertRedirect(route('bookmarks.index'));
     }
 
+
+    // ─── Edge cases & regression tests ───────────────────────────────────────
+
+    public function test_bookmark_url_longer_than_255_characters_can_be_saved(): void
+    {
+        $user = $this->makeUser();
+        $longUrl = 'https://example.com/'.str_repeat('a', 300);
+
+        $this->actingAs($user)->post(route('bookmarks.store'), [
+            'title' => 'Long URL Bookmark',
+            'url' => $longUrl,
+        ])->assertSessionHasNoErrors()
+            ->assertRedirect(route('bookmarks.index'));
+
+        $this->assertDatabaseHas('bookmarks', [
+            'user_id' => $user->id,
+            'title' => 'Long URL Bookmark',
+            'url' => $longUrl,
+        ]);
+    }
+
 }
