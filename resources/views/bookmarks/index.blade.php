@@ -144,10 +144,10 @@
 
             {{-- View toggle --}}
             <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl self-end lg:self-auto">
-                <button aria-label="Grid View" class="p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all" id="view-grid-btn" type="button">
+                <button aria-label="Grid View" aria-pressed="true" class="p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all" id="view-grid-btn" type="button">
                     <span class="material-symbols-outlined text-lg">grid_view</span>
                 </button>
-                <button aria-label="List View" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all" id="view-list-btn" type="button">
+                <button aria-label="List View" aria-pressed="false" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all" id="view-list-btn" type="button">
                     <span class="material-symbols-outlined text-lg">view_list</span>
                 </button>
             </div>
@@ -217,6 +217,7 @@
                                 @csrf
                                 <button type="submit"
                                     class="star-toggle-btn {{ $bookmark->is_favorite ? 'text-amber-500' : 'text-on-surface-variant' }} hover:scale-110 transition-transform"
+                                    aria-label="{{ $bookmark->is_favorite ? 'Remove '.$bookmark->title.' from favorites' : 'Add '.$bookmark->title.' to favorites' }}"
                                     title="{{ $bookmark->is_favorite ? 'Remove favorite' : 'Add to favorites' }}">
                                     <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' {{ $bookmark->is_favorite ? '1' : '0' }}">star</span>
                                 </button>
@@ -260,19 +261,25 @@
                         </div>
                         <div class="flex items-center gap-1">
                             <a href="{{ $bookmark->url }}" target="_blank" rel="noopener noreferrer"
-                               class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors" title="Open Link">
+                               class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors"
+                               aria-label="Open {{ $bookmark->title }}"
+                               title="Open Link">
                                 <span class="material-symbols-outlined text-base">open_in_new</span>
                             </a>
                             <a href="{{ route('bookmarks.edit', $bookmark) }}"
-                               class="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors" title="Edit">
+                               class="p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg transition-colors"
+                               aria-label="Edit {{ $bookmark->title }}"
+                               title="Edit">
                                 <span class="material-symbols-outlined text-base">edit</span>
                             </a>
                             <form method="POST" action="{{ route('bookmarks.destroy', $bookmark) }}"
-                                onsubmit="return confirm('Delete &quot;{{ addslashes($bookmark->title) }}&quot;?')">
+                                onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete "'.$bookmark->title.'"?') }})">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
-                                    class="p-1.5 text-on-surface-variant hover:text-error hover:bg-surface-container rounded-lg transition-colors" title="Delete">
+                                    class="p-1.5 text-on-surface-variant hover:text-error hover:bg-surface-container rounded-lg transition-colors"
+                                    aria-label="Delete {{ $bookmark->title }}"
+                                    title="Delete">
                                     <span class="material-symbols-outlined text-base">delete</span>
                                 </button>
                             </form>
@@ -281,37 +288,44 @@
                 </article>
             @endforeach
         </div>
+        <div id="dashboard-no-results" class="hidden text-center py-16">
+            <span class="material-symbols-outlined text-4xl text-on-surface-variant">search_off</span>
+            <p class="mt-3 font-headline-sm text-headline-sm text-on-surface-variant">No bookmarks match your search.</p>
+        </div>
     @endif
 
 </div>
 
 <script>
 (function() {
-    // Client-side search
     const searchInput = document.getElementById('bookmark-search-input');
     const clearBtn = document.getElementById('clear-search-btn');
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            const q = searchInput.value.toLowerCase().trim();
-            document.querySelectorAll('.bookmark-card').forEach(card => {
-                const title = card.getAttribute('data-title') || '';
-                const domain = card.getAttribute('data-domain') || '';
-                const desc = card.getAttribute('data-description') || '';
-                card.style.display = (title.includes(q) || domain.includes(q) || desc.includes(q) || q === '') ? '' : 'none';
-            });
-            if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+    const noResults = document.getElementById('dashboard-no-results');
+    const applyFilter = () => {
+        const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        let visibleCount = 0;
+        document.querySelectorAll('.bookmark-card').forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const domain = card.getAttribute('data-domain') || '';
+            const desc = card.getAttribute('data-description') || '';
+            const visible = title.includes(q) || domain.includes(q) || desc.includes(q) || q === '';
+            card.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
         });
+        if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+        if (noResults) noResults.classList.toggle('hidden', visibleCount > 0);
+    };
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
                 searchInput.value = '';
-                clearBtn.classList.add('hidden');
-                document.querySelectorAll('.bookmark-card').forEach(c => c.style.display = '');
+                applyFilter();
                 searchInput.focus();
             });
         }
     }
 
-    // Grid / list view toggle
     const gridBtn = document.getElementById('view-grid-btn');
     const listBtn = document.getElementById('view-list-btn');
     const container = document.getElementById('bookmarks-container');
@@ -319,11 +333,15 @@
         gridBtn.addEventListener('click', () => {
             gridBtn.className = 'p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all';
             listBtn.className = 'p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all';
+            gridBtn.setAttribute('aria-pressed', 'true');
+            listBtn.setAttribute('aria-pressed', 'false');
             container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
         });
         listBtn.addEventListener('click', () => {
             listBtn.className = 'p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all';
             gridBtn.className = 'p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all';
+            listBtn.setAttribute('aria-pressed', 'true');
+            gridBtn.setAttribute('aria-pressed', 'false');
             container.className = 'flex flex-col gap-3';
         });
     }

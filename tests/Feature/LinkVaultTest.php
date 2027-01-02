@@ -603,4 +603,23 @@ class LinkVaultTest extends TestCase
         $this->assertSame('http://:80', $bookmark->domain);
     }
 
+    public function test_edit_form_keeps_visibility_ui_in_sync_with_old_input(): void
+    {
+        $user = $this->makeUser();
+        $bookmark = $this->makeBookmark($user, ['is_public' => false]);
+
+        $this->actingAs($user)
+            ->withSession(['_old_input' => ['is_public' => '1']])
+            ->get(route('bookmarks.edit', $bookmark))
+            ->assertStatus(200)
+            ->assertSee('Public Community Feed')
+            ->assertSee('checked', false);
+    }
+
+    public function test_explore_category_filter_preserves_search_input(): void
+    {
+        $this->get(route('explore', ['search' => 'Laravel']))
+            ->assertStatus(200)
+            ->assertSee('<input type="hidden" name="search" value="Laravel">', false);
+    }
 }

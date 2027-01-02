@@ -100,7 +100,7 @@
                                 {{ $errors->has('password') ? 'ring-2 ring-error' : '' }}"
                             style="{{ $errors->has('password') ? '' : 'box-shadow: 0 0 0 1px #dae2fd;' }}"
                         >
-                        <button type="button" id="toggle-pwd"
+                        <button type="button" id="toggle-pwd" aria-label="Toggle password visibility" aria-pressed="false"
                             class="absolute right-3.5 text-on-surface-variant hover:text-on-surface flex items-center justify-center p-1 rounded transition-colors">
                             <span class="material-symbols-outlined text-lg" id="pwd-icon">visibility</span>
                         </button>
@@ -155,6 +155,7 @@
         toggleBtn.addEventListener('click', function() {
             const isPassword = pwdInput.type === 'password';
             pwdInput.type = isPassword ? 'text' : 'password';
+            toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
             pwdIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
         });
     }

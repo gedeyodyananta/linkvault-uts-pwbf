@@ -67,7 +67,9 @@
                             >
                             <button
                                 type="button"
-                                onclick="const p=document.getElementById('password');const isPass=p.type==='password';p.type=isPass?'text':'password';this.querySelector('span').innerText=isPass?'visibility_off':'visibility';"
+                                aria-label="Toggle password visibility"
+                                aria-pressed="false"
+                                onclick="const p=document.getElementById('password');const isPass=p.type==='password';p.type=isPass?'text':'password';this.setAttribute('aria-pressed',isPass?'true':'false');this.querySelector('span').innerText=isPass?'visibility_off':'visibility';"
                                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface transition-colors"
                             >
                                 <span class="material-symbols-outlined text-xl">visibility</span>

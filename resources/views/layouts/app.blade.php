@@ -33,6 +33,10 @@
 
             <div class="flex items-center gap-2">
                 @auth
+                    <a href="{{ route('bookmarks.index') }}"
+                       class="md:hidden font-label-md text-label-md px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('bookmarks.*') ? 'bg-surface-container text-on-surface font-medium' : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface' }}">
+                        My Bookmarks
+                    </a>
                     <span class="hidden xl:block font-label-md text-label-md text-on-surface-variant">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -55,18 +59,18 @@
     @if (session('success') || session('error'))
         <div class="fixed top-20 right-6 z-50 space-y-2 max-w-sm">
             @if (session('success'))
-                <div class="flex items-center justify-between gap-3 bg-surface-container-lowest border border-outline-variant text-on-surface text-body-sm px-4 py-3 rounded-xl shadow-lg">
+                <div role="status" aria-live="polite" class="flex items-center justify-between gap-3 bg-surface-container-lowest border border-outline-variant text-on-surface text-body-sm px-4 py-3 rounded-xl shadow-lg">
                     <div class="flex items-center gap-2">
                         <span class="text-secondary material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">check_circle</span>
                         {{ session('success') }}
                     </div>
-                    <button onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-on-surface font-bold text-lg leading-none">&times;</button>
+                    <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="text-on-surface-variant hover:text-on-surface font-bold text-lg leading-none">&times;</button>
                 </div>
             @endif
             @if (session('error'))
-                <div class="flex items-center justify-between gap-3 bg-error-container text-on-error-container text-body-sm px-4 py-3 rounded-xl shadow-lg">
+                <div role="alert" aria-live="assertive" class="flex items-center justify-between gap-3 bg-error-container text-on-error-container text-body-sm px-4 py-3 rounded-xl shadow-lg">
                     {{ session('error') }}
-                    <button onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-on-surface font-bold text-lg leading-none">&times;</button>
+                    <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="text-on-surface-variant hover:text-on-surface font-bold text-lg leading-none">&times;</button>
                 </div>
             @endif
         </div>

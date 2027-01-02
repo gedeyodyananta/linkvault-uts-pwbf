@@ -42,8 +42,12 @@
                     >
                 </div>
                 <form method="GET" action="{{ route('explore') }}" class="flex items-center gap-3">
+                    @if ($search !== '')
+                        <input type="hidden" name="search" value="{{ $search }}">
+                    @endif
                     <select name="category"
                         onchange="this.form.submit()"
+                        aria-label="Filter by category"
                         class="px-3 py-2.5 font-label-md text-label-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
                         <option value="">All Categories</option>
                         @foreach ($categories as $cat)
@@ -51,7 +55,7 @@
                         @endforeach
                     </select>
                     @if ($selectedCategory !== '')
-                        <a href="{{ route('explore') }}"
+                        <a href="{{ route('explore', $search !== '' ? ['search' => $search] : []) }}"
                            class="px-3.5 py-2.5 font-label-md text-label-md bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant rounded-xl shadow-sm transition-colors">
                             Clear
                         </a>
@@ -140,6 +144,7 @@
                                             @csrf
                                             <button type="submit"
                                                 class="save-btn p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+                                                aria-label="Save {{ $bookmark->title }} to My Collection"
                                                 title="Save to My Collection">
                                                 <span class="material-symbols-outlined text-base">bookmark_add</span>
                                             </button>
@@ -150,6 +155,7 @@
                                 @else
                                     <a href="{{ route('login') }}"
                                        class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+                                       aria-label="Login to save {{ $bookmark->title }}"
                                        title="Login to save">
                                         <span class="material-symbols-outlined text-base">bookmark_border</span>
                                     </a>
@@ -159,6 +165,10 @@
                     </article>
                 @endforeach
             </div>
+            <div id="explore-no-results" class="hidden mt-12 text-center py-12">
+                <span class="material-symbols-outlined text-4xl text-on-surface-variant">search_off</span>
+                <p class="mt-3 font-headline-sm text-headline-sm text-on-surface-variant">No bookmarks match your filter.</p>
+            </div>
         @endif
 
     </div>
@@ -166,22 +176,29 @@
 
 <script>
 (() => {
-    // Client-side search by title/domain
     const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const query = e.target.value.toLowerCase().trim();
-            document.querySelectorAll('.bookmark-card').forEach(card => {
-                const title = card.getAttribute('data-title') || '';
-                const domain = card.getAttribute('data-domain') || '';
-                const visible = title.includes(query) || domain.includes(query) || query === '';
-                card.style.display = visible ? '' : 'none';
-            });
+    const noResults = document.getElementById('explore-no-results');
+    const applyFilter = () => {
+        const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+        let visibleCount = 0;
+        document.querySelectorAll('.bookmark-card').forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const domain = card.getAttribute('data-domain') || '';
+            const category = card.getAttribute('data-category') || '';
+            const visible = query === '' || title.includes(query) || domain.includes(query) || category.includes(query);
+            card.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
         });
+        if (noResults) {
+            noResults.classList.toggle('hidden', visibleCount > 0);
+        }
+    };
+    if (searchInput) {
+        searchInput.addEventListener('input', applyFilter);
         searchInput.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 searchInput.value = '';
-                document.querySelectorAll('.bookmark-card').forEach(c => c.style.display = '');
+                applyFilter();
             }
         });
     }

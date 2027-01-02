@@ -94,7 +94,8 @@
                     <div class="relative flex items-center">
                         <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none text-xl">folder_open</span>
                         <select id="category" name="category"
-                            class="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl pl-11 pr-10 py-3.5 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none cursor-pointer">
+                            class="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-xl pl-11 pr-10 py-3.5 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary-container appearance-none cursor-pointer
+                                {{ $errors->has('category') ? 'ring-2 ring-error' : '' }}">
                             <option value="">No category</option>
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat }}" {{ old('category', $bookmark->category) === $cat ? 'selected' : '' }}>{{ $cat }}</option>
@@ -102,6 +103,11 @@
                         </select>
                         <span class="material-symbols-outlined absolute right-3.5 text-on-surface-variant pointer-events-none text-xl">expand_more</span>
                     </div>
+                    @error('category')
+                        <p class="text-error font-body-sm text-body-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-sm">error</span> {{ $message }}
+                        </p>
+                    @enderror
                 </div>
 
                 {{-- Description --}}
@@ -117,11 +123,14 @@
                 </div>
 
                 {{-- Visibility toggle --}}
+                @php
+                    $isPublic = (bool) old('is_public', $bookmark->is_public);
+                @endphp
                 <div class="bg-surface-container rounded-2xl p-5 transition-all">
                     <div class="flex items-start justify-between gap-4">
                         <div class="flex items-start gap-3.5">
-                            <div class="p-2.5 rounded-xl mt-0.5 transition-colors {{ $bookmark->is_public ? 'bg-secondary-container/20 text-secondary' : 'bg-surface-container-highest text-on-surface-variant' }}" id="visibilityIconContainer">
-                                <span class="material-symbols-outlined text-2xl" id="visibilityIcon">{{ $bookmark->is_public ? 'public' : 'lock' }}</span>
+                            <div class="p-2.5 rounded-xl mt-0.5 transition-colors {{ $isPublic ? 'bg-secondary-container/20 text-secondary' : 'bg-surface-container-highest text-on-surface-variant' }}" id="visibilityIconContainer">
+                                <span class="material-symbols-outlined text-2xl" id="visibilityIcon">{{ $isPublic ? 'public' : 'lock' }}</span>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -129,8 +138,8 @@
                                         Make this bookmark Public
                                     </label>
                                     <span id="visibilityBadge"
-                                        class="px-2 py-0.5 rounded-full font-label-sm text-label-sm {{ $bookmark->is_public ? 'bg-secondary-fixed text-on-secondary-fixed font-medium' : 'bg-surface-container-highest text-on-surface-variant' }}">
-                                        {{ $bookmark->is_public ? 'Public Community Feed' : 'Private Vault Only' }}
+                                        class="px-2 py-0.5 rounded-full font-label-sm text-label-sm {{ $isPublic ? 'bg-secondary-fixed text-on-secondary-fixed font-medium' : 'bg-surface-container-highest text-on-surface-variant' }}">
+                                        {{ $isPublic ? 'Public Community Feed' : 'Private Vault Only' }}
                                     </span>
                                 </div>
                                 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
@@ -142,7 +151,7 @@
                             <input type="hidden" name="is_public" value="0">
                             <input
                                 type="checkbox" id="publicToggle" name="is_public" value="1"
-                                {{ old('is_public', $bookmark->is_public) ? 'checked' : '' }}
+                                {{ $isPublic ? 'checked' : '' }}
                                 onchange="handleVisibilityToggle(this)"
                                 class="sr-only peer"
                             >
@@ -186,7 +195,7 @@
             <div class="mt-8 pt-6 border-t border-surface-container">
                 <p class="font-label-sm text-label-sm text-on-surface-variant mb-3">Danger Zone</p>
                 <form method="POST" action="{{ route('bookmarks.destroy', $bookmark) }}"
-                    onsubmit="return confirm('Delete &quot;{{ addslashes($bookmark->title) }}&quot;? This cannot be undone.')">
+                    onsubmit="return confirm({{ \Illuminate\Support\Js::from('Delete "'.$bookmark->title.'"? This cannot be undone.') }})">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
